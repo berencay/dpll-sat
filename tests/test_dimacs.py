@@ -40,3 +40,8 @@ def test_roundtrip(tmp_path):
     path = tmp_path / "f.cnf"
     path.write_text(to_dimacs(3, clauses))
     assert read_dimacs(path) == (3, clauses)
+
+
+def test_duplicate_header_is_rejected():
+    with pytest.raises(ValueError, match="duplicate header"):
+        parse_dimacs("p cnf 2 1\np cnf 3 1\n1 2 0\n")

@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dpll", description="DPLL SAT solver for DIMACS CNF files.")
     parser.add_argument("file", help="path to a DIMACS CNF file")
     parser.add_argument(
-        "--heuristic", "-H", choices=sorted(HEURISTICS), default="jeroslow_wang",
+        "--heuristic", "-H", choices=HEURISTICS, default="jeroslow_wang",
         help="branching heuristic (default: jeroslow_wang)",
     )
     parser.add_argument("--seed", type=int, default=0, help="seed for the random heuristic")

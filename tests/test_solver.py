@@ -218,3 +218,14 @@ def test_limit_zero_still_solves_by_propagation_alone():
 
 def test_stats_time_is_recorded():
     assert solve([[1]], smallest).stats.seconds >= 0.0
+
+
+@pytest.mark.parametrize("bad_choice", [-1, 0])
+def test_invalid_heuristic_choice_raises(bad_choice):
+    with pytest.raises(ValueError, match="heuristic returned"):
+        solve([[1, 2]], lambda clauses: bad_choice)
+
+
+def test_heuristic_repeating_a_variable_raises_instead_of_looping():
+    with pytest.raises(ValueError, match="heuristic returned"):
+        solve([[1, 2]], lambda clauses: 7)

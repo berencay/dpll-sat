@@ -149,6 +149,8 @@ def _search(
             return Status.LIMIT, {}
         else:
             variable = choose_variable(clauses)
+            if variable < 1 or variable in assignment:
+                raise ValueError(f"heuristic returned {variable}, not an unassigned variable")
             stats.decisions += 1
             pending.append((clauses, assignment, variable))
             clauses, assignment, conflict = _branch(clauses, assignment, variable, True, stats)
@@ -175,8 +177,8 @@ def solve(
     """Decide satisfiability with DPLL.
 
     `choose_variable` receives the remaining clauses and returns the variable to
-    branch on; True is tried before False. The search stops with LIMIT once
-    `max_decisions` branching nodes have been used. Variables missing from the
+    branch on; True is tried before False. The search stops with LIMIT when it
+    needs another decision after `max_decisions` have been used. Variables missing from the
     returned assignment are free; with `complete=True` they are set to False.
     """
     start = perf_counter()

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import sys
 from itertools import combinations
+from pathlib import Path
 
 from dpll.heuristics import jeroslow_wang
 from dpll.solver import Assignment, ChooseVariable, Formula, Result, Status, solve
@@ -135,9 +137,6 @@ def solve_sudoku(grid: Grid, choose_variable: ChooseVariable = jeroslow_wang) ->
 
 def main(argv: list[str] | None = None) -> int:
     """`python -m dpll.sudoku PUZZLE`: PUZZLE is 81 characters ('.' or '0' = empty) or a file path."""
-    import sys
-    from pathlib import Path
-
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 1:
         print("usage: python -m dpll.sudoku PUZZLE_OR_FILE", file=sys.stderr)
@@ -150,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     if solved is None:
         print("s UNSATISFIABLE")
         return 20
-    assert is_valid_solution(solved, grid)
+    if not is_valid_solution(solved, grid):
+        raise RuntimeError("decoded grid violates the Sudoku rules")
     print("s SATISFIABLE")
     print(format_grid(solved))
     return 10

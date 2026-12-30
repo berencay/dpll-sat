@@ -26,6 +26,8 @@ def parse_dimacs(text: str) -> tuple[int, Formula]:
         if not line or line.startswith("c"):
             continue
         if line.startswith("p"):
+            if num_vars is not None:
+                raise ValueError(f"line {line_no}: duplicate header")
             num_vars, num_clauses = _parse_header(line, line_no)
             continue
         if num_vars is None:

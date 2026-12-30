@@ -28,11 +28,11 @@ def make_random(seed: int) -> ChooseVariable:
 
 
 def most_frequent(clauses: Formula) -> int:
-    """Variable occurring in the most remaining clauses, either polarity."""
-    counts: dict[int, float] = defaultdict(int)
+    """Variable with the most literal occurrences in the remaining clauses, either polarity."""
+    counts: dict[int, float] = defaultdict(float)
     for clause in clauses:
         for literal in clause:
-            counts[abs(literal)] += 1
+            counts[abs(literal)] += 1.0
     return _argmax(counts)
 
 
@@ -46,18 +46,15 @@ def jeroslow_wang(clauses: Formula) -> int:
     return _argmax(scores)
 
 
-HEURISTICS: dict[str, ChooseVariable | None] = {
-    "random": None,  # needs a seed; see make_random
-    "most_frequent": most_frequent,
-    "jeroslow_wang": jeroslow_wang,
-}
+HEURISTICS = ("jeroslow_wang", "most_frequent", "random")
 
 
 def get_heuristic(name: str, seed: int = 0) -> ChooseVariable:
     """Look up a heuristic by name; `seed` is used only by "random"."""
     if name == "random":
         return make_random(seed)
-    heuristic = HEURISTICS.get(name)
-    if heuristic is None:
-        raise ValueError(f"unknown heuristic {name!r}; choose from {sorted(HEURISTICS)}")
-    return heuristic
+    if name == "most_frequent":
+        return most_frequent
+    if name == "jeroslow_wang":
+        return jeroslow_wang
+    raise ValueError(f"unknown heuristic {name!r}; choose from {HEURISTICS}")
