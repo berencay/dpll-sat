@@ -90,3 +90,12 @@ Anything not listed here and done after seeing the data is labelled
 
 None at the time of registration. Any deviation during or after the run is
 recorded here with the reason.
+
+Post-run note (2026-12-30): the main run was executed once, at commit
+`3fc6789`, two commits after `protocol-v1`. Those commits added
+`requirements.txt`, two example CNF files and a Sudoku command line entry
+point; `git diff protocol-v1 3fc6789 -- src/dpll/solver.py
+src/dpll/generator.py src/dpll/heuristics.py experiments/run.py` is empty, so
+the solver, generator, heuristics and runner were exactly as registered. No
+run hit the decision cap. The analysis was run exactly as planned; nothing in
+the README is exploratory.
