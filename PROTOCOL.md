@@ -97,5 +97,14 @@ Post-run note (2026-12-30): the main run was executed once, at commit
 point; `git diff protocol-v1 3fc6789 -- src/dpll/solver.py
 src/dpll/generator.py src/dpll/heuristics.py experiments/run.py` is empty, so
 the solver, generator, heuristics and runner were exactly as registered. No
-run hit the decision cap. The analysis was run exactly as planned; nothing in
-the README is exploratory.
+run hit the decision cap.
+
+Correction after code review (same day): the registered plan lists the Wilcoxon
+tests only for all formulas. `analyze.py` already contained the same tests
+within the SAT and UNSAT subsets at registration, but the plan did not mention
+them, so they are labelled exploratory. The review also fixed two cases in
+`analyze.py` that did not occur in the main run (undefined p-values, listing of
+LIMIT formulas) and added a check of the heuristic's return value to the solver.
+No reported result changed. The edited solver reproduced status, decisions,
+propagations and conflicts of 450 stored runs exactly: both deterministic
+heuristics on all 200 formulas, and all five random seeds on the first 10.
