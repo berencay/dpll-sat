@@ -131,3 +131,30 @@ def solve_sudoku(grid: Grid, choose_variable: ChooseVariable = jeroslow_wang) ->
     if result.status is not Status.SAT:
         return result, None
     return result, decode(result.assignment)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m dpll.sudoku PUZZLE`: PUZZLE is 81 characters ('.' or '0' = empty) or a file path."""
+    import sys
+    from pathlib import Path
+
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("usage: python -m dpll.sudoku PUZZLE_OR_FILE", file=sys.stderr)
+        return 2
+    text = Path(args[0]).read_text() if Path(args[0]).is_file() else args[0]
+    grid = parse_grid(text)
+    result, solved = solve_sudoku(grid)
+    stats = result.stats
+    print(f"c decisions={stats.decisions} propagations={stats.propagations} seconds={stats.seconds:.3f}")
+    if solved is None:
+        print("s UNSATISFIABLE")
+        return 20
+    assert is_valid_solution(solved, grid)
+    print("s SATISFIABLE")
+    print(format_grid(solved))
+    return 10
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
