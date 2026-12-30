@@ -97,8 +97,10 @@ s SATISFIABLE
 
 By default `solve_sudoku` branches with `fewest_options`, which picks a variable
 from the shortest all-positive clause, i.e. where the fewest candidates remain.
-This Sudoku-specific rule is not part of the experiment below. Decisions with
-the redundant clauses:
+This Sudoku-specific rule is not part of the experiment below: it was added after
+the experiment, once `jeroslow_wang` had done poorly on the two hard puzzles in
+this table. It has been compared only on these two, so the numbers are examples,
+not evidence about Sudoku in general. Decisions with the redundant clauses:
 
 | puzzle | `fewest_options` | `jeroslow_wang` |
 |---|---:|---:|
