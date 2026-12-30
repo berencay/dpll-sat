@@ -7,6 +7,7 @@ from dpll.solver import Status, solve
 from dpll.sudoku import (
     decode,
     encode,
+    fewest_options,
     format_grid,
     is_valid_solution,
     parse_grid,
@@ -56,8 +57,7 @@ HARD_SOLUTION = """
 """
 
 # Arto Inkala's 2012 puzzle, 21 clues, unique solution (same check as above).
-# jeroslow_wang and most_frequent exceed 20000 decisions here (measured), the
-# seeded random heuristic finds it in a few hundred, so that one is used.
+# jeroslow_wang and most_frequent exceed 20000 decisions here (measured).
 HARDEST = "8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4.."
 HARDEST_SOLUTION = """
 812753649
@@ -129,7 +129,7 @@ def test_is_valid_solution_detects_errors():
     assert not is_valid_solution(solution, parse_grid("1" + "." * 80))  # clue not kept
 
 
-@pytest.mark.parametrize("puzzle, solution", [(EASY, EASY_SOLUTION), (HARD, HARD_SOLUTION)])
+@pytest.mark.parametrize("puzzle, solution", [(EASY, EASY_SOLUTION), (HARD, HARD_SOLUTION), (HARDEST, HARDEST_SOLUTION)])
 def test_solves_known_puzzles(puzzle, solution):
     grid = parse_grid(puzzle)
     result, solved = solve_sudoku(grid)
@@ -137,6 +137,17 @@ def test_solves_known_puzzles(puzzle, solution):
     assert verify(encode(grid), result.assignment)
     assert is_valid_solution(solved, grid)
     assert solved == parse_grid(solution)
+
+
+def test_fewest_options_picks_from_shortest_positive_clause():
+    assert fewest_options([[-1, -2], [1, 2, 3], [9, 5], [6, 7]]) == 5
+
+
+def test_solves_hard_puzzle_with_jeroslow_wang():
+    grid = parse_grid(HARD)
+    result, solved = solve_sudoku(grid, jeroslow_wang)
+    assert result.status is Status.SAT
+    assert solved == parse_grid(HARD_SOLUTION)
 
 
 def test_solves_hardest_puzzle_with_random_heuristic():

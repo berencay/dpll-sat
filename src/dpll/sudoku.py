@@ -6,7 +6,6 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
-from dpll.heuristics import jeroslow_wang
 from dpll.solver import Assignment, ChooseVariable, Formula, Result, Status, solve
 
 Grid = list[list[int]]  # 9x9, 0 means empty
@@ -127,7 +126,17 @@ def is_valid_solution(grid: Grid, puzzle: Grid | None = None) -> bool:
     return True
 
 
-def solve_sudoku(grid: Grid, choose_variable: ChooseVariable = jeroslow_wang) -> tuple[Result, Grid | None]:
+def fewest_options(clauses: Formula) -> int:
+    """Smallest variable in the shortest all-positive clauses of an `encode` formula.
+
+    Such a clause lists the values left for a cell, or the cells left for a value
+    in a house, so this branches where the fewest options remain.
+    """
+    options = [clause for clause in clauses if all(literal > 0 for literal in clause)]
+    return min((len(clause), min(clause)) for clause in options)[1]
+
+
+def solve_sudoku(grid: Grid, choose_variable: ChooseVariable = fewest_options) -> tuple[Result, Grid | None]:
     """Solve a puzzle; returns the solver result and the decoded grid (None unless SAT)."""
     result = solve(encode(grid), choose_variable)
     if result.status is not Status.SAT:
