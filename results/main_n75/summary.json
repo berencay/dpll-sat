@@ -1,0 +1,281 @@
+{
+  "csv": "results/main_n75.csv",
+  "n": 75,
+  "m": 320,
+  "counts": {
+    "formulas": 200,
+    "SAT": 105,
+    "UNSAT": 95
+  },
+  "limit_runs": {
+    "jeroslow_wang": 0,
+    "most_frequent": 0,
+    "random": 0
+  },
+  "runs": 1400,
+  "decisions": {
+    "all": {
+      "jeroslow_wang": {
+        "n": 200,
+        "median": 84.5,
+        "q1": 42.25,
+        "q3": 121.0
+      },
+      "most_frequent": {
+        "n": 200,
+        "median": 164.0,
+        "q1": 74.75,
+        "q3": 230.75
+      },
+      "random": {
+        "n": 200,
+        "median": 3964.5,
+        "q1": 1590.6,
+        "q3": 5764.25
+      }
+    },
+    "SAT": {
+      "jeroslow_wang": {
+        "n": 105,
+        "median": 46.0,
+        "q1": 26.0,
+        "q3": 72.0
+      },
+      "most_frequent": {
+        "n": 105,
+        "median": 77.0,
+        "q1": 38.0,
+        "q3": 142.0
+      },
+      "random": {
+        "n": 105,
+        "median": 1672.2,
+        "q1": 1161.2,
+        "q3": 2585.6
+      }
+    },
+    "UNSAT": {
+      "jeroslow_wang": {
+        "n": 95,
+        "median": 117.0,
+        "q1": 93.0,
+        "q3": 141.5
+      },
+      "most_frequent": {
+        "n": 95,
+        "median": 230.0,
+        "q1": 184.5,
+        "q3": 283.0
+      },
+      "random": {
+        "n": 95,
+        "median": 5858.4,
+        "q1": 5306.9,
+        "q3": 6538.0
+      }
+    }
+  },
+  "seconds": {
+    "all": {
+      "jeroslow_wang": {
+        "n": 200,
+        "median": 0.0323885,
+        "q1": 0.0137235,
+        "q3": 0.046664250000000004
+      },
+      "most_frequent": {
+        "n": 200,
+        "median": 0.057794,
+        "q1": 0.02613375,
+        "q3": 0.08361199999999999
+      },
+      "random": {
+        "n": 200,
+        "median": 1.0907298,
+        "q1": 0.42208580000000007,
+        "q3": 1.61809965
+      }
+    },
+    "SAT": {
+      "jeroslow_wang": {
+        "n": 105,
+        "median": 0.015588,
+        "q1": 0.006846,
+        "q3": 0.025595
+      },
+      "most_frequent": {
+        "n": 105,
+        "median": 0.029251,
+        "q1": 0.010655,
+        "q3": 0.049899
+      },
+      "random": {
+        "n": 105,
+        "median": 0.44423139999999994,
+        "q1": 0.3058626,
+        "q3": 0.6850892000000001
+      }
+    },
+    "UNSAT": {
+      "jeroslow_wang": {
+        "n": 95,
+        "median": 0.046588,
+        "q1": 0.037855,
+        "q3": 0.0536565
+      },
+      "most_frequent": {
+        "n": 95,
+        "median": 0.082466,
+        "q1": 0.06649649999999999,
+        "q3": 0.10114400000000001
+      },
+      "random": {
+        "n": 95,
+        "median": 1.6240303999999999,
+        "q1": 1.4715844,
+        "q3": 1.7891106
+      }
+    }
+  },
+  "comparisons_all": [
+    {
+      "a": "jeroslow_wang",
+      "b": "most_frequent",
+      "n": 200,
+      "a_fewer": 190,
+      "b_fewer": 8,
+      "ties": 2,
+      "statistic": 162.5,
+      "p_raw": 3.540346146243422e-33,
+      "median_ratio": 0.5404853128991061,
+      "ci_low": 0.5265700483091788,
+      "ci_high": 0.5636942675159236,
+      "p_holm": 3.540346146243422e-33,
+      "significant": true
+    },
+    {
+      "a": "jeroslow_wang",
+      "b": "random",
+      "n": 200,
+      "a_fewer": 200,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 1.436146412761353e-34,
+      "median_ratio": 0.02269731463907132,
+      "ci_low": 0.020356816102470265,
+      "ci_high": 0.02530968004623486,
+      "p_holm": 4.308439238284059e-34,
+      "significant": true
+    },
+    {
+      "a": "most_frequent",
+      "b": "random",
+      "n": 200,
+      "a_fewer": 200,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 1.436146412761353e-34,
+      "median_ratio": 0.04295582722989028,
+      "ci_low": 0.038056087080421054,
+      "ci_high": 0.04773004235254159,
+      "p_holm": 4.308439238284059e-34,
+      "significant": true
+    }
+  ],
+  "comparisons_SAT": [
+    {
+      "a": "jeroslow_wang",
+      "b": "most_frequent",
+      "n": 105,
+      "a_fewer": 95,
+      "b_fewer": 8,
+      "ties": 2,
+      "statistic": 158.5,
+      "p_raw": 1.138276910149775e-16,
+      "median_ratio": 0.5882352941176471,
+      "ci_low": 0.5433526011560693,
+      "ci_high": 0.6666666666666666,
+      "p_holm": 1.138276910149775e-16,
+      "significant": true
+    },
+    {
+      "a": "jeroslow_wang",
+      "b": "random",
+      "n": 105,
+      "a_fewer": 105,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 5.83543473923375e-19,
+      "median_ratio": 0.031312127236580514,
+      "ci_low": 0.024402147388970227,
+      "ci_high": 0.03448103543051322,
+      "p_holm": 1.750630421770125e-18,
+      "significant": true
+    },
+    {
+      "a": "most_frequent",
+      "b": "random",
+      "n": 105,
+      "a_fewer": 105,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 5.83543473923375e-19,
+      "median_ratio": 0.05252354503743057,
+      "ci_low": 0.04422853828306264,
+      "ci_high": 0.06496426965169157,
+      "p_holm": 1.750630421770125e-18,
+      "significant": true
+    }
+  ],
+  "comparisons_UNSAT": [
+    {
+      "a": "jeroslow_wang",
+      "b": "most_frequent",
+      "n": 95,
+      "a_fewer": 95,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 2.599606768623991e-17,
+      "median_ratio": 0.5243445692883895,
+      "ci_low": 0.49583333333333335,
+      "ci_high": 0.5367965367965368,
+      "p_holm": 7.798820305871972e-17,
+      "significant": true
+    },
+    {
+      "a": "jeroslow_wang",
+      "b": "random",
+      "n": 95,
+      "a_fewer": 95,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 2.604975543905349e-17,
+      "median_ratio": 0.02066885779148172,
+      "ci_low": 0.019497178040020522,
+      "ci_high": 0.022334886270211015,
+      "p_holm": 7.798820305871972e-17,
+      "significant": true
+    },
+    {
+      "a": "most_frequent",
+      "b": "random",
+      "n": 95,
+      "a_fewer": 95,
+      "b_fewer": 0,
+      "ties": 0,
+      "statistic": 0.0,
+      "p_raw": 2.604975543905349e-17,
+      "median_ratio": 0.03805850428371506,
+      "ci_low": 0.03505198275177905,
+      "ci_high": 0.042086001829826164,
+      "p_holm": 7.798820305871972e-17,
+      "significant": true
+    }
+  ]
+}

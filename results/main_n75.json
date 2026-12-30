@@ -1,0 +1,23 @@
+{
+  "args": {
+    "n": 75,
+    "ratio": 4.26,
+    "formulas": 200,
+    "formula_seed": 200000,
+    "random_seeds": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "max_decisions": 100000,
+    "out": "results/main_n75.csv"
+  },
+  "m": 320,
+  "git_commit": "3fc678919eb711f3135de7f73d191a640cd57034",
+  "python": "3.13.0 (v3.13.0:60403a5409f, Oct  7 2024, 00:37:40) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
+  "started_utc": "2026-12-30T11:17:49Z",
+  "wall_seconds": 1065.6
+}
