@@ -1,7 +1,7 @@
 # dpll-sat
 
 A DPLL SAT solver written from scratch in Python, with three branching
-heuristics, a Sudoku encoder and a pre-registered experiment comparing the
+heuristics, Sudoku and knights-and-knaves encoders and a pre-registered experiment comparing the
 heuristics on random 3-SAT. No external dependencies in the solver itself.
 
 ## What DPLL does
@@ -95,9 +95,36 @@ s SATISFIABLE
 345286179
 ```
 
+By default `solve_sudoku` branches with `fewest_options`, which picks a variable
+from the shortest all-positive clause, i.e. where the fewest candidates remain.
+This Sudoku-specific rule is not part of the experiment below. Decisions with
+the redundant clauses:
+
+| puzzle | `fewest_options` | `jeroslow_wang` |
+|---|---:|---:|
+| AI Escargot | 68 | 7064 |
+| Inkala 2012 | 190 | not solved within 20 000 |
+
 The tests solve an easy puzzle, AI Escargot and Arto Inkala's 2012 puzzle, check
 every solution against the Sudoku rules directly (not only against the CNF), and
 show that two unsolvable puzzles return UNSAT.
+
+## Knights and knaves example
+
+Knights always tell the truth, knaves always lie. With one variable per person,
+each statement means "the speaker is a knight iff the statement is true".
+A says "B is a knave", B says "we are both knights":
+
+```python
+from dpll.knights_knaves import TWO_PEOPLE, encode, solve_puzzle
+
+encode(TWO_PEOPLE)                   # [[-1, -2], [1, 2], [1, -2]]
+solve_puzzle(TWO_PEOPLE).assignment  # {1: True, 2: False}: A knight, B knave
+```
+
+`dpll.knights_knaves` also has a three-person puzzle and a paradox (A says "I am
+a knave"), which is UNSAT. The encoding enumerates all truth assignments, so it
+is only meant for a few people.
 
 ## Experiment: which heuristic needs fewer decisions on random 3-SAT?
 
