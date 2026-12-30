@@ -6,7 +6,8 @@ Writes <out-dir>/summary.md (tables), <out-dir>/summary.json (all numbers) and
 paired Wilcoxon signed-rank tests for the three heuristic pairs with Holm
 correction at alpha = 0.05, and the median per-formula ratio of decisions with a
 bootstrap 95% confidence interval. LIMIT runs keep their decision count, which
-equals the cap, so they are censored at the cap.
+equals the cap, so they are censored at the cap; affected formulas are listed.
+The same tests within the SAT and UNSAT subsets are exploratory.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HEURISTICS = ["jeroslow_wang", "most_frequent", "random"]
 LABELS = {"jeroslow_wang": "Jeroslow-Wang", "most_frequent": "most_frequent", "random": "random (mean of seeds)"}
+UNKNOWN = "UNKNOWN"  # every run of the formula hit the decision cap
 COLORS = {"jeroslow_wang": "#257de0", "most_frequent": "#f47230", "random": "#00b894"}
 ALPHA = 0.05
 BOOTSTRAP_SAMPLES = 10_000
@@ -45,30 +47,36 @@ def load_rows(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
-def per_formula(rows: list[dict]) -> tuple[dict[str, dict[int, float]], dict[str, dict[int, float]], dict[int, str], dict[str, int]]:
-    """Per-formula decisions and seconds for each heuristic, formula status and LIMIT counts.
+def per_formula(rows: list[dict]) -> tuple[dict[str, dict[int, float]], dict[str, dict[int, float]], dict[int, str], dict[str, list[int]]]:
+    """Per-formula decisions and seconds for each heuristic, formula status and formula ids of LIMIT runs.
 
-    The random heuristic's value is the mean over its seeds.
+    The random heuristic's value is the mean over its seeds. A formula on which
+    every run hit the cap keeps its place in the data with status UNKNOWN.
     """
     decisions: dict[str, dict[int, list[float]]] = {h: defaultdict(list) for h in HEURISTICS}
     seconds: dict[str, dict[int, list[float]]] = {h: defaultdict(list) for h in HEURISTICS}
     statuses: dict[int, set[str]] = defaultdict(set)
-    limits = {h: 0 for h in HEURISTICS}
+    limits: dict[str, list[int]] = {h: [] for h in HEURISTICS}  # one entry per LIMIT run
     for row in rows:
         fid, h = int(row["formula_id"]), row["heuristic"]
         decisions[h][fid].append(float(row["decisions"]))
         seconds[h][fid].append(float(row["seconds"]))
+        found = statuses[fid]
         if row["status"] == "LIMIT":
-            limits[h] += 1
+            limits[h].append(fid)
         else:
-            statuses[fid].add(row["status"])
+            found.add(row["status"])
     status: dict[int, str] = {}
     for fid, found in statuses.items():
-        if len(found) != 1:
+        if len(found) > 1:
             raise ValueError(f"formula {fid}: heuristics disagree on status {found}")
-        status[fid] = found.pop()
-    mean = lambda d: {fid: float(np.mean(v)) for fid, v in d.items()}  # noqa: E731
-    return {h: mean(decisions[h]) for h in HEURISTICS}, {h: mean(seconds[h]) for h in HEURISTICS}, status, limits
+        status[fid] = found.pop() if found else UNKNOWN
+    return _means(decisions), _means(seconds), status, limits
+
+
+def _means(values: dict[str, dict[int, list[float]]]) -> dict[str, dict[int, float]]:
+    """Average the runs of each heuristic on each formula."""
+    return {h: {fid: float(np.mean(runs)) for fid, runs in by_formula.items()} for h, by_formula in values.items()}
 
 
 def quartiles(values: list[float]) -> dict[str, float]:
@@ -108,15 +116,19 @@ def median_ratio_ci(a: np.ndarray, b: np.ndarray) -> dict:
 
 
 def comparisons(decisions: dict[str, dict[int, float]], ids: list[int]) -> list[dict]:
+    """Paired tests for the three heuristic pairs; empty if there are no formulas."""
+    if not ids:
+        return []
     results = []
     for a, b in combinations(HEURISTICS, 2):
         x = np.array([decisions[a][fid] for fid in ids])
         y = np.array([decisions[b][fid] for fid in ids])
-        test = stats.wilcoxon(x, y, alternative="two-sided")
+        # Without any non-zero difference the test is undefined; there is no evidence, so p = 1.
+        statistic, p_raw = (0.0, 1.0) if np.array_equal(x, y) else stats.wilcoxon(x, y, alternative="two-sided")
         results.append({
             "a": a, "b": b, "n": len(ids),
             "a_fewer": int(np.sum(x < y)), "b_fewer": int(np.sum(y < x)), "ties": int(np.sum(x == y)),
-            "statistic": float(test.statistic), "p_raw": float(test.pvalue),
+            "statistic": float(statistic), "p_raw": float(p_raw),
             **median_ratio_ci(x, y),
         })
     for row, p_adj in zip(results, holm([r["p_raw"] for r in results])):
@@ -167,7 +179,7 @@ def make_figure(decisions: dict[str, dict[int, float]], status: dict[int, str], 
             jitter = rng.uniform(-0.18, 0.18, size=len(values))
             ax.scatter(i + jitter, values, s=9, color=COLORS[h], alpha=0.55, linewidths=0, zorder=3)
         ax.set_yscale("log")
-        ax.set_xticks([1, 2, 3], ["Jeroslow-Wang", "most_frequent", "random\n(mean of 5 seeds)"])
+        ax.set_xticks([1, 2, 3], ["Jeroslow-Wang", "most_frequent", "random\n(mean of seeds)"])
         ax.set_title(f"{subset} formulas (n = {len(ids)})", fontsize=11)
         ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
         ax.set_axisbelow(True)
@@ -187,9 +199,12 @@ def main(argv: list[str] | None = None) -> None:
     ids = sorted(status)
     n, m = int(rows[0]["n"]), int(rows[0]["m"])
     counts = {"formulas": len(ids), "SAT": sum(s == "SAT" for s in status.values()),
-              "UNSAT": sum(s == "UNSAT" for s in status.values())}
+              "UNSAT": sum(s == "UNSAT" for s in status.values()),
+              UNKNOWN: sum(s == UNKNOWN for s in status.values())}
     summary = {
-        "csv": str(args.csv), "n": n, "m": m, "counts": counts, "limit_runs": limits,
+        "csv": str(args.csv), "n": n, "m": m, "counts": counts,
+        "limit_runs": {h: len(limits[h]) for h in HEURISTICS},
+        "limit_formulas": {h: sorted(set(limits[h])) for h in HEURISTICS},
         "runs": len(rows),
         "decisions": descriptives(decisions, status),
         "seconds": descriptives(seconds, status),
@@ -203,14 +218,15 @@ def main(argv: list[str] | None = None) -> None:
     text = "\n\n".join([
         f"# Summary of `{args.csv.name}`",
         f"n = {n} variables, m = {m} clauses, {counts['formulas']} formulas "
-        f"({counts['SAT']} SAT, {counts['UNSAT']} UNSAT), {len(rows)} solver runs.",
-        "LIMIT runs per heuristic: " + ", ".join(f"{LABELS[h]} = {limits[h]}" for h in HEURISTICS) + ".",
+        f"({counts['SAT']} SAT, {counts['UNSAT']} UNSAT, {counts[UNKNOWN]} unknown), {len(rows)} solver runs.",
+        "LIMIT runs per heuristic: " + ", ".join(f"{LABELS[h]} = {len(limits[h])}" for h in HEURISTICS)
+        + ". Affected formula ids: " + (", ".join(map(str, sorted({f for h in HEURISTICS for f in limits[h]}))) or "none") + ".",
         "## Decisions per formula\n\n" + descriptive_table(summary["decisions"], "decisions"),
         "## Seconds per formula (secondary)\n\n" + descriptive_table(summary["seconds"], "seconds"),
         "## Paired Wilcoxon signed-rank tests on decisions (all formulas), Holm-corrected, alpha = 0.05\n\n"
         + comparison_table(summary["comparisons_all"]),
-        "## Same tests, SAT formulas only\n\n" + comparison_table(summary["comparisons_SAT"]),
-        "## Same tests, UNSAT formulas only\n\n" + comparison_table(summary["comparisons_UNSAT"]),
+        "## Exploratory: same tests, SAT formulas only\n\n" + comparison_table(summary["comparisons_SAT"]),
+        "## Exploratory: same tests, UNSAT formulas only\n\n" + comparison_table(summary["comparisons_UNSAT"]),
         "`*` = significant after Holm correction. Ratio < 1 means A used fewer decisions than B.\n",
     ])
     (args.out_dir / "summary.md").write_text(text)

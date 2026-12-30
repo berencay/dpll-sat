@@ -1,8 +1,8 @@
 # Summary of `main_n75.csv`
 
-n = 75 variables, m = 320 clauses, 200 formulas (105 SAT, 95 UNSAT), 1400 solver runs.
+n = 75 variables, m = 320 clauses, 200 formulas (105 SAT, 95 UNSAT, 0 unknown), 1400 solver runs.
 
-LIMIT runs per heuristic: Jeroslow-Wang = 0, most_frequent = 0, random (mean of seeds) = 0.
+LIMIT runs per heuristic: Jeroslow-Wang = 0, most_frequent = 0, random (mean of seeds) = 0. Affected formula ids: none.
 
 ## Decisions per formula
 
@@ -40,7 +40,7 @@ LIMIT runs per heuristic: Jeroslow-Wang = 0, most_frequent = 0, random (mean of 
 | Jeroslow-Wang vs random (mean of seeds) | 200 | 0 | 0 | 0 | 1.44e-34 | 4.31e-34 * | 0.023 | [0.020, 0.025] |
 | most_frequent vs random (mean of seeds) | 200 | 0 | 0 | 0 | 1.44e-34 | 4.31e-34 * | 0.043 | [0.038, 0.048] |
 
-## Same tests, SAT formulas only
+## Exploratory: same tests, SAT formulas only
 
 | A vs B | A fewer | B fewer | ties | W | p (raw) | p (Holm) | median (A+1)/(B+1) | 95% CI |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -48,7 +48,7 @@ LIMIT runs per heuristic: Jeroslow-Wang = 0, most_frequent = 0, random (mean of 
 | Jeroslow-Wang vs random (mean of seeds) | 105 | 0 | 0 | 0 | 5.84e-19 | 1.75e-18 * | 0.031 | [0.024, 0.034] |
 | most_frequent vs random (mean of seeds) | 105 | 0 | 0 | 0 | 5.84e-19 | 1.75e-18 * | 0.053 | [0.044, 0.065] |
 
-## Same tests, UNSAT formulas only
+## Exploratory: same tests, UNSAT formulas only
 
 | A vs B | A fewer | B fewer | ties | W | p (raw) | p (Holm) | median (A+1)/(B+1) | 95% CI |
 |---|---:|---:|---:|---:|---:|---:|---:|---|

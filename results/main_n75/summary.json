@@ -5,12 +5,18 @@
   "counts": {
     "formulas": 200,
     "SAT": 105,
-    "UNSAT": 95
+    "UNSAT": 95,
+    "UNKNOWN": 0
   },
   "limit_runs": {
     "jeroslow_wang": 0,
     "most_frequent": 0,
     "random": 0
+  },
+  "limit_formulas": {
+    "jeroslow_wang": [],
+    "most_frequent": [],
+    "random": []
   },
   "runs": 1400,
   "decisions": {
