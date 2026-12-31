@@ -108,3 +108,8 @@ LIMIT formulas) and added a check of the heuristic's return value to the solver.
 No reported result changed. The edited solver reproduced status, decisions,
 propagations and conflicts of 450 stored runs exactly: both deterministic
 heuristics on all 200 formulas, and all five random seeds on the first 10.
+
+Hash note (2026-12-31): the author email in the git history was corrected after
+the experiment, which changed every commit hash but no file and no date. The
+recorded commits `3fc6789` (main run) and `4901d7a` (n=75 pilot) are now
+`b1229fb` and `45579c0`.
